@@ -1,5 +1,7 @@
 import asyncio
 from app.db.connection import pool
+import sys
+
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS endpoints (
@@ -42,6 +44,12 @@ async def init_db():
         await conn.execute(SCHEMA)
     await pool.close()
 
-if __name__ == "__main__":
-    asyncio.run(init_db())
+# if __name__ == "__main__":
+#     asyncio.run(init_db())
 
+
+if __name__ == "__main__":
+    if sys.platform == "win32":
+        asyncio.run(init_db(), loop_factory=asyncio.SelectorEventLoop)
+    else:
+        asyncio.run(init_db())
