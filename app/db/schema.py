@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS events (
     event_type TEXT NOT NULL,
     payload JSONB NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending', 'in_progress', 'delivered', 'dead')),
+    CHECK (status IN ('pending', 'in_progress', 'delivered', 'dead')),
     attempts INT NOT NULL DEFAULT 0,
     next_run_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     lease_until TIMESTAMPTZ,
