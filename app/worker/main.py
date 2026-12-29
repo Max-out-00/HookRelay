@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import signal
 import sys
 import httpx
 from dotenv import load_dotenv
@@ -64,10 +65,18 @@ async def process_one_event(client: httpx.AsyncClient) -> bool:
 async def run_worker() -> None:
     await pool.open()
     logger.info("Webhook worker started")
+    stop_requested = asyncio.Event()
+    loop = asyncio.get_running_loop()
+
+    for stop_signal in (signal.SIGINT, signal.SIGTERM):
+        try:
+            loop.add_signal_handler(stop_signal, stop_requested.set)
+        except NotImplementedError:
+            pass
 
     try:
         async with httpx.AsyncClient() as client:
-            while True:
+            while not stop_requested.is_set():
                 try:
                     claimed = await process_one_event(client)
                     if not claimed:

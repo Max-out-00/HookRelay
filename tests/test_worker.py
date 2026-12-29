@@ -4,10 +4,12 @@ import json
 from datetime import datetime, timezone
 import httpx
 import pytest
+from pydantic import ValidationError
 
 from app.signing import sign_payload
 from app.worker.delivery import deliver_event
 from app.worker.retry import next_run_at, should_give_up
+from app.api.schemas import EndpointCreate
 
 
 # --- 1. Test app/signing.py ---
@@ -25,6 +27,17 @@ def test_sign_payload_changes_if_serialization_changes():
     body_spaced = b'{"a": 1, "b": 2}'
 
     assert sign_payload(secret, body_compact) != sign_payload(secret, body_spaced)
+
+
+@pytest.mark.parametrize("url", [
+    "http://localhost/hook",
+    "http://127.0.0.1/hook",
+    "http://10.0.0.1/hook",
+    "http://169.254.169.254/hook",
+])
+def test_destination_rejects_local_and_private_urls(url):
+    with pytest.raises(ValidationError):
+        EndpointCreate(url=url)
 
 
 # --- 2. Test app/worker/retry.py ---

@@ -49,7 +49,7 @@ SET status = 'in_progress',
 WHERE id = (
     SELECT id FROM events
     WHERE (status = 'pending' AND next_run_at <= now())
-       OR (status = 'in_progress' AND lease_until < now())
+       OR (status = 'in_progress' AND lease_until <= now())
     ORDER BY next_run_at
     FOR UPDATE SKIP LOCKED
     LIMIT 1
@@ -100,6 +100,6 @@ async def record_attempt(event_id: uuid.UUID, status_code: int | None,
 async def replay_event(event_id: uuid.UUID) -> None:
     async with pool.connection() as conn:
         await conn.execute(
-            "UPDATE events SET status = 'pending', attempts = 0 next_run_at = now(), lease_until = NULL WHERE id = %s AND status = 'dead'",
+            "UPDATE events SET status = 'pending', attempts = 0, next_run_at = now(), lease_until = NULL WHERE id = %s AND status = 'dead'",
             (event_id,),
         )

@@ -12,3 +12,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="HookRelay", lifespan=lifespan)
 app.include_router(endpoints.router)
 app.include_router(events.router)
+
+
+@app.get("/health")
+async def health() -> dict:
+    return {"status": "ok"}
